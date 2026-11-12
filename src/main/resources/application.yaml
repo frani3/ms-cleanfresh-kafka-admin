@@ -1,0 +1,61 @@
+server:
+  port: 8087
+spring:
+  application:
+    name: ms-cleanfresh-kafka-admin
+
+# Conexión al clúster Kafka y topología base (los tópicos del sistema, Spec 044). Los nombres, particiones, réplicas, políticas y
+# retenciones se definen acá y no en el código. Retención en milisegundos: 7 días = 604800000, 14 = 1209600000, 30 = 2592000000.
+kafka-admin:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+  timeout-ms: ${KAFKA_ADMIN_TIMEOUT_MS:15000}
+  particiones-por-defecto: 3
+  replicas-por-defecto: 3
+  topicos-base:
+    - nombre: orders.events
+      particiones: 3
+      replicas: 3
+      configuracion:
+        - cleanup.policy=delete
+        - retention.ms=604800000
+        - min.insync.replicas=2
+    - nombre: audit.timeline
+      particiones: 3
+      replicas: 3
+      configuracion:
+        - cleanup.policy=compact,delete
+        - retention.ms=2592000000
+        - min.insync.replicas=2
+        - segment.ms=3600000
+        - min.cleanable.dirty.ratio=0.1
+        - delete.retention.ms=86400000
+    - nombre: orders.events.reportes.DLT
+      particiones: 3
+      replicas: 3
+      configuracion:
+        - cleanup.policy=delete
+        - retention.ms=1209600000
+        - min.insync.replicas=2
+    - nombre: orders.events.auditoria.DLT
+      particiones: 3
+      replicas: 3
+      configuracion:
+        - cleanup.policy=delete
+        - retention.ms=1209600000
+        - min.insync.replicas=2
+    - nombre: audit.timeline.auditoria.DLT
+      particiones: 3
+      replicas: 3
+      configuracion:
+        - cleanup.policy=delete
+        - retention.ms=1209600000
+        - min.insync.replicas=2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
