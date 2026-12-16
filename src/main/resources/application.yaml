@@ -23,12 +23,10 @@ kafka-admin:
       particiones: 3
       replicas: 3
       configuracion:
-        - cleanup.policy=compact,delete
+        - cleanup.policy=delete
         - retention.ms=2592000000
         - min.insync.replicas=2
         - segment.ms=3600000
-        - min.cleanable.dirty.ratio=0.1
-        - delete.retention.ms=86400000
     - nombre: orders.events.reportes.DLT
       particiones: 3
       replicas: 3
